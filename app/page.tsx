@@ -4,10 +4,34 @@ import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/ca
 import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
 import { MobileNav } from "@/components/mobile-nav"
-import { useState } from "react"
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useState,useEffect } from "react"
+import {  onAuthStateChanged, signOut, User } from "firebase/auth"
 
+import Auth from "@/components/Auth"
+
+import { auth } from "@/lib/firebase";
 export default function HomePage() {
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
+  const [currentUser, setCurrentUser] = useState<User | null>(null)
+
+   useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setCurrentUser(user);
+    })
+    return () => unsubscribe()
+  }, [])
+
+  const handleSignOut = async () => {
+    try {
+      await signOut(auth)
+      setCurrentUser(null)
+    } catch (error) {
+      console.error("Error signing out:", error)
+    }
+  }
+
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-card to-muted">
@@ -21,48 +45,59 @@ export default function HomePage() {
             <h1 className="font-serif font-black text-xl text-primary">Astral Insights</h1>
           </Link>
 
+          {/* Nav Links */}
           <nav className="hidden lg:flex items-center space-x-8">
-            <Link
-              href="/birth-chart"
-              className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors duration-200 hover:scale-105"
-            >
-              Birth Chart
-            </Link>
-            <Link
-              href="/horoscope"
-              className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors duration-200 hover:scale-105"
-            >
-              Horoscope
-            </Link>
-            <Link
-              href="/chat"
-              className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors duration-200 hover:scale-105"
-            >
-              Live Chat
-            </Link>
-            <Link
-              href="/dashboard"
-              className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors duration-200 hover:scale-105"
-            >
-              Dashboard
-            </Link>
+            <Link href="/birth-chart" className="nav-link">Birth Chart</Link>
+            <Link href="/horoscope" className="nav-link">Horoscope</Link>
+            <Link href="/chat" className="nav-link">Live Chat</Link>
+            <Link href="/dashboard" className="nav-link">Dashboard</Link>
           </nav>
 
+          {/* Auth Buttons */}
           <div className="flex items-center space-x-2">
-            <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
-              Sign In
-            </Button>
-            <Button
-              size="sm"
-              className="bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 transition-all duration-200 hover:scale-105 shadow-lg hover:shadow-xl"
-            >
-              <span className="hidden sm:inline">Get Started</span>
-              <span className="sm:hidden">Start</span>
-            </Button>
+            {currentUser ? (
+              <Button
+                size="sm"
+                className="bg-red-500 text-white hover:bg-red-600"
+                onClick={handleSignOut}
+              >
+                Sign Out
+              </Button>
+            ) : (
+              <>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="hidden sm:inline-flex"
+                  onClick={() => setIsOpen(true)}
+                >
+                  Sign In
+                </Button>
+                <Button
+                  size="sm"
+                  className="bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90"
+                  onClick={() => setIsOpen(true)}
+                >
+                  Get Started
+                </Button>
+              </>
+            )}
             <MobileNav />
           </div>
         </div>
       </header>
+
+      {/* Auth Modal */}
+      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Sign in to Astral Insights</DialogTitle>
+          </DialogHeader>
+           <Auth /> 
+        </DialogContent>
+      </Dialog>
+   
+    
 
       {/* Hero Section */}
       <section className="relative py-12 sm:py-16 lg:py-20 px-4">
