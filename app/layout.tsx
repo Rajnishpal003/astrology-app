@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   title: "Astral Insights - Your Personal Astrology Guide",
   description:
     "Discover your cosmic destiny with personalized birth charts, daily horoscopes, and live astrologer consultations.",
-  generator: "v0.app",
+  generator: "Rajnish Pal Singh",
 }
 
 export default function RootLayout({
